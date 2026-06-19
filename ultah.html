@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Jiad 💙</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f9ff;
+            color: #27445c;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Animasi Balon Terbang Lembut di Background --- */
+        .bg-balloon {
+            position: fixed;
+            bottom: -100px;
+            font-size: 2rem;
+            opacity: 0.25;
+            z-index: 1;
+            pointer-events: none;
+            animation: floatBalloon 14s linear infinite;
+        }
+
+        /* --- Partikel Bintang Sparkle Halus --- */
+        .sparkle-particle {
+            position: fixed;
+            background: #93c5fd;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0;
+            z-index: 1;
+            pointer-events: none;
+            animation: flashSparkle 3.5s ease-in-out infinite;
+        }
+
+        /* ---------------- LOCKSCREEN SCREEN ---------------- */
+        #lockscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f7ff 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #lockscreen.unlocked {
+            transform: translateY(-100vh);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pin-container {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(186, 214, 243, 0.4);
+            text-align: center;
+            width: 90%;
+            max-width: 320px;
+        }
+
+        .pin-title {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+
+        .pin-display {
+            width: 100%;
+            height: 45px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 8px;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #1e40af;
+            font-weight: bold;
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .key {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.1s;
+        }
+
+        .key:active {
+            background: #dbeafe;
+            transform: scale(0.95);
+        }
+
+        /* ---------------- MAIN CONTENT (SCROLL STORY) ---------------- */
+        .main-content {
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 120px; 
+            padding-bottom: 60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Efek Teks & Elemen Bergerak Saat Di-scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header Awal */
+        .header-section {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .big-title {
+            font-size: 2.2rem;
+            color: #2563eb;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .date-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        /* Polaroid Frame */
+        .polaroid {
+            background: white;
+            padding: 12px 12px 25px 12px;
+            box-shadow: 0 10px 25px rgba(147, 197, 253, 0.3);
+            border-radius: 6px;
+            width: 85%;
+            max-width: 260px;
+            border: 1px solid #e2efff;
+            margin: 20px auto;
+        }
+
+        .photo-slot {
+            width: 100%;
+            height: 220px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            overflow: hidden;
+        }
+
+        .photo-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Teks Ucapan */
+        p.message {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #475569;
+            text-align: center;
+        }
+
+        /* Animasi Lintasan Mobil McQueen */
+        .car-track {
+            width: 100%;
+            height: 45px;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            border-bottom: 2px dotted #cbd5e1;
+        }
+        .moving-car {
+            position: absolute;
+            font-size: 1.8rem;
+            left: -50px;
+            animation: rushCar 7s linear infinite;
+        }
+
+        /* ---------------- KADO INTERAKTIF ---------------- */
+        .gift-box-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin: 40px 0;
+        }
+
+        .gift-icon {
+            font-size: 7.5rem;
+            transition: transform 0.3s;
+            animation: wobble 1.5s infinite ease-in-out;
+            filter: drop-shadow(0 10px 20px rgba(147, 197, 253, 0.4));
+        }
+
+        .gift-box-container:hover .gift-icon {
+            transform: scale(1.1);
+        }
+
+        .click-hint {
+            font-size: 0.9rem;
+            color: #3b82f6;
+            margin-top: 15px;
+            font-weight: 600;
+            background: #e0f2fe;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        /* ---------------- KOLASE 4 FOTO (RASIO 4:3) ---------------- */
+        .gift-surprise {
+            display: none;
+            width: 100%;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1) forwards;
+        }
+
+        .scatter-photo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px 15px;
+            margin: 30px 0;
+            padding: 10px;
+        }
+
+        .scatter-item {
+            opacity: 0;
+            transform: scale(0.6);
+            background: white;
+            padding: 10px 10px 20px 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f1f5f9;
+            border-radius: 4px;
+            transition: transform 0.4s ease;
+        }
+
+        /* Rotasi acak estetik miring */
+        .scatter-item:nth-child(1) { transform: rotate(-6deg); }
+        .scatter-item:nth-child(2) { transform: rotate(5deg); }
+        .scatter-item:nth-child(3) { transform: rotate(-4deg); }
+        .scatter-item:nth-child(4) { transform: rotate(7deg); }
+
+        .scatter-item.show-art {
+            animation: popScatter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.15) forwards;
+        }
+
+        /* Wadah foto dengan Aspek Rasio Lanskap 4:3 */
+        .scatter-slot {
+            width: 100%;
+            aspect-ratio: 4 / 3; 
+            background: #f8fafc;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            border: 1px dashed #cbd5e1;
+        }
+        .scatter-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Typewriter Box Component */
+        .type-letter-container {
+            min-height: 110px;
+            background: white;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            border-radius: 0 12px 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #334155;
+            box-shadow: 0 5px 15px rgba(147, 197, 253, 0.1);
+            text-align: left;
+        }
+        .type-cursor {
+            display: inline-block;
+            width: 2px;
+            background-color: #2563eb;
+            margin-left: 2px;
+            animation: blinkCursor 0.8s infinite;
+        }
+
+        /* Tombol Penutup/Aksi Kunci Kembali */
+        .action-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 30px;
+        }
+        .btn-lock {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn-lock:active {
+            transform: scale(0.95);
+            background: #1d4ed8;
+        }
+
+        /* Canvas Confetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+            display: none;
+        }
+
+        .scroll-down-text {
+            margin-top: 50px;
+            font-size: 0.85rem;
+            color: #93c5fd;
+            animation: bounce 1.5s infinite;
+        }
+
+        /* ---------------- ANIMASI ACTIONS ---------------- */
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-7deg) scale(1.02); }
+            75% { transform: rotate(7deg); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes popScatter {
+            to { opacity: 1; }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes floatBalloon {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            15% { opacity: 0.25; }
+            85% { opacity: 0.25; }
+            100% { transform: translateY(-115vh) translateX(45px); opacity: 0; }
+        }
+        @keyframes flashSparkle {
+            0%, 100% { opacity: 0; transform: scale(0.6); }
+            50% { opacity: 0.6; transform: scale(1.1); }
+        }
+        @keyframes rushCar {
+            0% { left: -60px; transform: scaleX(1); }
+            45% { left: 110%; transform: scaleX(1); }
+            48% { left: 110%; transform: scaleX(-1); }
+            95% { left: -60px; transform: scaleX(-1); }
+            100% { left: -60px; transform: scaleX(1); }
+        }
+        @keyframes blinkCursor { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- KANVAS UNTUK EFEK HUJAN CONFETTI -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- SCREEN LOCK (MASUKKAN PIN) -->
+    <div id="lockscreen">
+        <div class="pin-container">
+            <div class="pin-title">Masukkan PIN Hubungan Kita 💙</div>
+            <div class="pin-display" id="pinDisplay"></div>
+            <div class="keypad">
+                <div class="key" onclick="pressKey('1')">1</div>
+                <div class="key" onclick="pressKey('2')">2</div>
+                <div class="key" onclick="pressKey('3')">3</div>
+                <div class="key" onclick="pressKey('4')">4</div>
+                <div class="key" onclick="pressKey('5')">5</div>
+                <div class="key" onclick="pressKey('6')">6</div>
+                <div class="key" onclick="pressKey('7')">7</div>
+                <div class="key" onclick="pressKey('8')">8</div>
+                <div class="key" onclick="pressKey('9')">9</div>
+                <div class="key" onclick="clearPin()">C</div>
+                <div class="key" onclick="pressKey('0')">0</div>
+                <div class="key" onclick="checkPin()">✓</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT (STORY BERGERAK SAAT DI-SCROLL) -->
+    <div class="main-content">
+        
+        <!-- SECTION 1: Pembuka -->
+        <div class="header-section">
+            <div class="big-title">It's Your Birthday,<br>Jiad! 🎂</div>
+            <div class="date-badge">29 • 06 • 2007</div>
+            
+            <div class="polaroid">
+                <div class="photo-slot">
+                    <span>[ Taruh Foto Utama Jiad ]</span>
+                </div>
+            </div>
+            
+            <div class="scroll-down-text">Coba scroll ke bawah perlahan... 👇</div>
+        </div>
+
+        <!-- SECTION 2: Section Kenangan -->
+        <div class="reveal">
+            <div class="polaroid" style="transform: rotate(-1.5deg);">
+                <div class="photo-slot">
+                    <span>[ Foto Kenangan Berdua ]</span>
+                </div>
+            </div>
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:15px;">🎞️ Galeri Kenangan</h2>
+            <p class="message">Waktu berjalan cepet banget ya, rasanya baru kemarin kita mulai bertukar sapa dan cerita. Halaman ini didedikasikan buat seluruh memori indah, hal-hal lucu, dan waktu berharga yang udah sukses kita laluin bersama sampai hari ini.</p>
+        </div>
+
+        <!-- SECTION 3: Section Mengapa Jiad Spesial -->
+        <div class="reveal">
+            <div class="polaroid" style="transform: rotate(2deg); max-width: 220px;">
+                <div class="photo-slot" style="height: 170px;">
+                    <span>[ Foto Jiad Senyum ]</span>
+                </div>
+            </div>
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:15px;">✨ Kenapa Kamu Spesial?</h2>
+            <p class="message">Bukan cuma karena kamu baik atau keren, tapi karena caramu memperlakukan aku, sabarmu yang nggak ada habisnya, dan cara kamu selalu bisa mengubah hari yang biasa-biasa aja jadi kerasa jauh lebih seru dan berkesan.</p>
+        </div>
+
+        <!-- SECTION 4: Section Perjalanan Cerita -->
+        <div class="reveal">
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:15px;">🗺️ Perjalanan Cerita Kita</h2>
+            <p class="message">Dari orang asing yang nggak saling tahu, pelan-pelan jadi tempat berbagi cerita paling nyaman, hingga akhirnya sedekat sekarang. Setiap babak cerita kita adalah alur terbaik yang pernah dikasih semesta ke hidup aku.</p>
+            
+            <!-- Jalur Animasi Mobil Lightning McQueen meluncur -->
+            <div class="car-track">
+                <div class="moving-car">🏎️</div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: Kado Kejutan Interaktif (4 FOTO SEJAJAR/4:3) -->
+        <div class="reveal">
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:10px;">Ada Titipan Kado... 🎁</h2>
+            <p class="message" style="font-size:0.9rem;">Coba klik kadonya di bawah ini buat buka kejutan rahasia!</p>
+            
+            <div class="gift-box-container" id="giftContainer" onclick="openGiftPremium()">
+                <div class="gift-icon">🎁</div>
+                <div class="click-hint">Klik Aku! ✨</div>
+            </div>
+
+            <!-- KONTEN MUNCUL: 4 FOTO DENGAN ASPEK RASIO 4:3 -->
+            <div class="gift-surprise" id="giftSurprise">
+                <p class="message" style="font-weight: bold; color: #2563eb; margin-bottom: 5px;">Surprise! 🎉</p>
+                <p class="message" style="font-size:0.85rem; color:#64748b;">(4 Foto Aesthetic Rasio 4:3)</p>
+                
+                <div class="scatter-photo-grid" id="scatterGrid">
+                    <div class="scatter-item"><div class="scatter-slot"><span>[ Foto 4:3 - 1 ]</span></div></div>
+                    <div class="scatter-item"><div class="scatter-slot"><span>[ Foto 4:3 - 2 ]</span></div></div>
+                    <div class="scatter-item"><div class="scatter-slot"><span>[ Foto 4:3 - 3 ]</span></div></div>
+                    <div class="scatter-item"><div class="scatter-slot"><span>[ Foto 4:3 - 4 ]</span></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: Section Surat Untuk Dia (Typewriter Effect) -->
+        <div class="reveal" id="letterSection">
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:15px;">✉️ Sepucuk Surat Berjalan</h2>
+            <div class="type-letter-container">
+                <span id="typedContent"></span><span class="type-cursor">|</span>
+            </div>
+        </div>
+
+        <!-- SECTION 7: Akhir Cerita / Penutup & PENUTUP APLIKASI -->
+        <div class="reveal">
+            <div class="polaroid" style="transform: rotate(-1deg);">
+                <div class="photo-slot">
+                    <span>[ Taruh Foto Berdua Terakhir ]</span>
+                </div>
+            </div>
+            <h2 style="text-align:center; color:#2563eb; margin-bottom:15px;">I Love You More 💙</h2>
+            <p class="message" style="margin-bottom: 30px;">Terima kasih ya sudah tumbuh menjadi orang baik yang luar biasa. Sehat selalu dan bahagia terus ya!</p>
+            
+            <!-- MENU PENUTUP / KUNCI WEB -->
+            <div class="action-footer">
+                <button class="btn-lock" onclick="relockApp()">🔒 Kunci & Tutup Aplikasi</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM LOGIC -->
+    <script>
+        let currentPin = "";
+        const targetPin = "281126";
+
+        function pressKey(num) {
+            if (currentPin.length < 6) {
+                currentPin += num;
+                document.getElementById("pinDisplay").innerText = "*".repeat(currentPin.length);
+            }
+        }
+
+        function clearPin() {
+            currentPin = "";
+            document.getElementById("pinDisplay").innerText = "";
+        }
+
+        function checkPin() {
+            if (currentPin === targetPin) {
+                document.getElementById("lockscreen").classList.remove("unlocked");
+                document.getElementById("lockscreen").classList.add("unlocked");
+                window.scrollTo(0, 0); 
+                initBackgroundFloating(); 
+            } else {
+                alert("PIN salah sayang, coba inget-inget lagi! ❌");
+                clearPin();
+            }
+        }
+
+        // Fungsi Menutup / Mengunci Kembali Aplikasi ke Tampilan PIN Awal
+        function relockApp() {
+            clearPin();
+            document.getElementById("lockscreen").classList.remove("unlocked");
+            document.getElementById("giftContainer").style.display = "flex";
+            document.getElementById("giftSurprise").style.display = "none";
+            document.querySelectorAll(".scatter-item").forEach(p => p.classList.remove("show-art"));
+            window.scrollTo(0, 0);
+        }
+
+        // Engine Pabrik Balon & Sparkle Kelap-Kelip
+        function initBackgroundFloating() {
+            setInterval(() => {
+                const b = document.createElement('div');
+                b.classList.add('bg-balloon');
+                b.innerHTML = Math.random() > 0.5 ? '🎈' : '☁️';
+                b.style.left = Math.random() * 100 + "vw";
+                b.style.animationDuration = (Math.random() * 5 + 9) + "s";
+                document.body.appendChild(b);
+                setTimeout(() => b.remove(), 15000);
+            }, 3500);
+
+            setInterval(() => {
+                const s = document.createElement('div');
+                s.classList.add('sparkle-particle');
+                s.style.top = Math.random() * 100 + "vh";
+                s.style.left = Math.random() * 100 + "vw";
+                const w = Math.random() * 10 + 6;
+                s.style.width = w + "px"; s.style.height = w + "px";
+                document.body.appendChild(s);
+                setTimeout(() => s.remove(), 3500);
+            }, 900);
+        }
+
+        // Klik Kado Premium (Scatter Pop 4 Foto + Confetti)
+        function openGiftPremium() {
+            document.getElementById("giftContainer").style.display = "none";
+            const boxSurprise = document.getElementById("giftSurprise");
+            boxSurprise.style.display = "block";
+            
+            popConfettiShower();
+
+            const items = document.querySelectorAll(".scatter-item");
+            items.forEach((photo, idx) => {
+                setTimeout(() => {
+                    photo.classList.add("show-art");
+                }, idx * 180); 
+            });
+
+            setTimeout(() => {
+                boxSurprise.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+        }
+
+        // Engine Canvas Confetti
+        function popConfettiShower() {
+            const cv = document.getElementById("confetti-canvas");
+            const cx = cv.getContext("2d");
+            cv.style.display = "block";
+            cv.width = window.innerWidth;
+            cv.height = window.innerHeight;
+
+            let dots = [];
+            const palette = ['#2563eb', '#3b82f6', '#93c5fd', '#60a5fa', '#bae6fd'];
+
+            for (let i = 0; i < 110; i++) {
+                dots.push({
+                    x: Math.random() * cv.width,
+                    y: Math.random() * cv.height - cv.height,
+                    r: Math.random() * 5 + 4,
+                    d: Math.random() * cv.height,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    tilt: Math.random() * 10 - 5,
+                    tiltInc: Math.random() * 0.06 + 0.02,
+                    angle: 0
+                });
+            }
+
+            function animateConfetti() {
+                cx.clearRect(0, 0, cv.width, cv.height);
+                dots.forEach((p, idx) => {
+                    p.angle += p.tiltInc;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.x += Math.sin(p.angle);
+                    p.tilt = Math.sin(p.angle - idx / 3) * 12;
+
+                    cx.beginPath();
+                    cx.lineWidth = p.r;
+                    cx.strokeStyle = p.color;
+                    cx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    cx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    cx.stroke();
+                });
+
+                if (dots.every(p => p.y > cv.height)) {
+                    cv.style.display = "none";
+                } else {
+                    requestAnimationFrame(animateConfetti);
+                }
+            }
+            animateConfetti();
+        }
+
+        // Efek Typewriter Surat Otomatis Berjalan Sekali
+        const textMessage = "Selamat bertambah usia buat pacar favoritku, Muhammed Jiadlana. Terima kasih banyak ya udah jadi orang yang super sabar, selalu dengerin keluh kesah aku, dan jadi penenang terbaik di segala situasi. Semoga di umur yang baru ini kamu selalu dilimpahi kesehatan, dilancarkan semua urusan belajarnya, dan impian besarmu bisa segera terwujud nyata satu per satu. Pokoknya, bahagia selalu ya di samping aku! I love you more than words can describe. 💙";
+        let letterCharIdx = 0;
+        let isWriting = false;
+
+        function playTypewriter() {
+            if (letterCharIdx < textMessage.length) {
+                document.getElementById("typedContent").innerHTML += textMessage.charAt(letterCharIdx);
+                letterCharIdx++;
+                setTimeout(playTypewriter, 45);
+            }
+        }
+
+        // Logika Teks Bergerak Saat Di-scroll
+        function revealElements() {
+            const reveals = document.querySelectorAll(".reveal");
+            const triggerBottom = window.innerHeight * 0.85;
+
+            reveals.forEach(reveal => {
+                const elementTop = reveal.getBoundingClientRect().top;
+
+                if (elementTop < triggerBottom) {
+                    reveal.classList.add("active");
+                    
+                    if (reveal.id === "letterSection" && !isWriting) {
+                        isWriting = true;
+                        setTimeout(playTypewriter, 500);
+                    }
+                } else {
+                    reveal.classList.remove("active"); 
+                }
+            });
+        }
+
+        window.addEventListener("scroll", revealElements);
+    </script>
+</body>
+</html>
